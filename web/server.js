@@ -24,7 +24,7 @@ function startWebServer(discordClient) {
       return res.status(400).send(renderPage('❌ Link wygasł', 'Ten link weryfikacyjny wygasł (ważność 10 minut) lub został już użyty. Wróć na Discord i kliknij przycisk ponownie.', false));
     }
 
-    const { discordUserId, configId, guildId } = pending;
+    const { discordUserId, configId, guildId, codeVerifier } = pending;
     const config = getConfig(configId);
 
     if (!config) {
@@ -32,8 +32,8 @@ function startWebServer(discordClient) {
     }
 
     try {
-      // 1. Wymień kod na token
-      const tokenData = await exchangeCodeForToken(code);
+      // 1. Wymień kod na token (przekaż codeVerifier dla PKCE)
+      const tokenData = await exchangeCodeForToken(code, codeVerifier);
       const accessToken = tokenData.access_token;
 
       // 2. Pobierz dane użytkownika Kick
